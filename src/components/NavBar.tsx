@@ -1,4 +1,4 @@
-import React, { useContext } from "react";
+import { useContext } from "react";
 import { Link } from "react-router-dom";
 import { BsCalendarCheck } from "react-icons/bs";
 import { HiOutlineLogout } from "react-icons/hi";
@@ -10,11 +10,13 @@ import {
   Container,
   Nav,
 } from "react-bootstrap";
+import { sortieContext } from "./sorties/SortieProvider";
 import "../App.css";
 import { Badge, Chip } from "@mui/material";
 
 export default function NavBar() {
-  let auth = useContext(AuthContext);
+  const auth = useContext(AuthContext);
+  const { sortiesContext } = useContext(sortieContext);
 
   return (
     <Navbar
@@ -22,10 +24,15 @@ export default function NavBar() {
       className="navbar-light bg-primary bg-gradient bg-opacity-25  nav-mystyle"
     >
       <Container>
-        <Navbar.Brand className="fs-3 ms-3 " href="/">
+        <Navbar.Brand
+          as={Link}
+          to="/"
+          className="fs-3 ms-3 "
+          aria-label="Accueil"
+        >
           <BsCalendarCheck className="fs-1 align-top" />
         </Navbar.Brand>
-        <a className="navbar-brand fs-4 ms-3 " href="/">
+        <Link className="navbar-brand fs-4 ms-3 " to="/">
           <p className="nav-logo-font-mystyle" style={{ lineHeight: "0.5" }}>
             Mon gestionnaire
           </p>
@@ -35,34 +42,35 @@ export default function NavBar() {
           >
             d'évènements
           </p>
-        </a>
+        </Link>
         <Navbar.Toggle aria-controls="basic-navbar-nav" />
         <Navbar.Collapse id="basic-navbar-nav">
           <Nav className="me-auto mb-lg-0 mt-3 mt-lg-0 ">
             <li className="nav-item mx-1 ">
-              <OverlayTrigger
-                placement="bottom"
-                delay={{ show: 250, hide: 400 }}
-                overlay={
-                  <Tooltip id={`tooltip-right`}>
-                    Affiche la liste des évènements créés.
-                  </Tooltip>
-                }
+              <Badge
+                badgeContent={sortiesContext.length}
+                invisible={!auth.user || sortiesContext.length === 0}
+                color="secondary"
               >
-                <Link
-                  className="nav-link active  nav-font-mystyle"
-                  aria-current="page"
-                  to="/listeSorties"
+                <OverlayTrigger
+                  placement="bottom"
+                  delay={{ show: 250, hide: 400 }}
+                  overlay={
+                    <Tooltip id={`tooltip-right`}>
+                      Affiche la liste des évènements créés.
+                    </Tooltip>
+                  }
                 >
-                  <Badge badgeContent={4} color="secondary">
-                    <Chip
-                      label="Liste des évènements"
-                      onClick={() => {}}
-                      sx={{ fontSize: "18px" }}
-                    />
-                  </Badge>
-                </Link>
-              </OverlayTrigger>
+                  <Chip
+                    component={Link}
+                    to="/listeSorties"
+                    clickable
+                    className="nav-link active nav-font-mystyle"
+                    label="Liste des évènements"
+                    sx={{ fontSize: "18px" }}
+                  />
+                </OverlayTrigger>
+              </Badge>
             </li>
 
             <li className="nav-item active  mx-1">
@@ -75,16 +83,14 @@ export default function NavBar() {
                   </Tooltip>
                 }
               >
-                <Link
-                  className="nav-link nav-font-mystyle"
+                <Chip
+                  component={Link}
                   to="/formulairesortieFormik"
-                >
-                  <Chip
-                    label="Création d'un évènement"
-                    onClick={() => {}}
-                    sx={{ fontSize: "18px" }}
-                  />
-                </Link>
+                  clickable
+                  className="nav-link nav-font-mystyle"
+                  label="Création d'un évènement"
+                  sx={{ fontSize: "18px" }}
+                />
               </OverlayTrigger>
             </li>
             <li className="nav-item active  mx-1">
@@ -97,13 +103,14 @@ export default function NavBar() {
                   </Tooltip>
                 }
               >
-                <Link className="nav-link nav-font-mystyle" to="/visionneuse">
-                  <Chip
-                    label="Visionneuse d'évènements"
-                    onClick={() => {}}
-                    sx={{ fontSize: "18px" }}
-                  />
-                </Link>
+                <Chip
+                  component={Link}
+                  to="/visionneuse"
+                  clickable
+                  className="nav-link nav-font-mystyle"
+                  label="Visionneuse d'évènements"
+                  sx={{ fontSize: "18px" }}
+                />
               </OverlayTrigger>
             </li>
           </Nav>
@@ -114,9 +121,7 @@ export default function NavBar() {
             {auth.pseudo && (
               <button
                 className="btn  btn-sm btn-navbar-mystyle rounded-pill"
-                onClick={() => {
-                  auth.signout(() => {});
-                }}
+                onClick={auth.signout}
               >
                 Se déconnecter <HiOutlineLogout />
               </button>

@@ -1,4 +1,3 @@
-import React from "react";
 import Typography from "@mui/material/Typography";
 import dateFormat from "dateformat";
 import { Button } from "@mui/material";
@@ -40,15 +39,6 @@ export default function EvenementTooltip({
       >
         Voir
       </Button>
-      {/* 
-       <Link
-              className="btn btn-outline-primary btn-sm mx-1 ("
-              to={`/sortie/${value}`}
-            >
-              Détails
-            </Link>
-            
-            */}
     </div>
   );
 }

@@ -5,7 +5,6 @@ const CircularProgress = ({
   color = "#06D6A0",
   width = "10em",
   height = "10em",
-  duration = "2s",
   ...others
 }) => {
   return (
@@ -17,7 +16,6 @@ const CircularProgress = ({
         width: width,
         height: height,
         color: color,
-      /*   duration: duration, */
       }}
       className={`cssfx-circular-progress-svg ${className}`}>
       <circle

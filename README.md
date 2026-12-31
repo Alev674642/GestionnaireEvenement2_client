@@ -1,5 +1,7 @@
 ### Mon Gestionnaire d'évènements
 
+![Liste des évènements](docs/capture.png)
+
 ## Application cliente développée en React.js, Typescript, Bootstrap.
 
 ### Réalisé en 2022
@@ -8,7 +10,7 @@ Cette application cliente est réalisée en React.js. Les librairies suivantes o
 
 L'application serveur est réalisée en Typescript, exécutée par Node.js, et utilise le framework Express, ainsi que les librairies suivantes : Bcrypt et Jsonwebtoken pour l'authentification, Mongoose et Mongoose-unique-validator pour la gestion de la base de données.
 
-Les données de l'applications sont sauvegardées en base de donnes orientée documents MongoDb.
+Les données de l'application sont sauvegardées en base de donnes orientée documents MongoDb.
 
 L'application permet de créer et partager des évènements qui seront visibles par les autres utilisateurs.
 
@@ -22,9 +24,35 @@ Bootstrap et React-Bootstrap ont été utilisé pour l'UI de l'application et po
 
 Le tableau des évènements propose des filtres dynamiques selon les catégories, la ville et le prix de l'évènement (filtrage du dataset à afficher) et un mécanisme "responsive" permet de masquer certaines colonnes en fonctions de la résolution horizontale de l'écran.
 
-La librairie react-tooltip a été utilisée pour ajouter des tooltips d'aide à l'utilisation de l'application sur de nombreux composants.
+Des info-bulles (React-Bootstrap et Material UI) aident à l'utilisation de l'application.
 
-[Visiter l'application Gestionnaire d'évènements](https://mongestionnairedevenements.netlify.app/)
+## Développement
+
+Outils : Vite, Vitest (jsdom), ESLint et TypeScript strict. Node.js 22.22.2, 24.15 ou plus récent (la CI utilise Node 24).
+
+```bash
+npm ci
+cp .env.example .env
+npm start          # http://localhost:3000
+```
+
+| Commande | Rôle |
+| --- | --- |
+| `npm run lint` | ESLint, sans aucun avertissement |
+| `npm run typecheck` | Vérification des types |
+| `npm test` | Tests |
+| `npm run build` | Production dans `build/` |
+
+| Variable | Rôle |
+| --- | --- |
+| `VITE_API_URL` | URL de l'API (par défaut `http://localhost:5000`) |
+| `VITE_GOOGLE_MAPS_KEY` | Clé Google Maps Embed, facultative. Sans clé, un lien vers Google Maps est affiché. |
+
+Les variables sont intégrées au moment du build et visibles dans le navigateur : restreignez la clé Google par référent HTTP.
+
+## Démonstration
+
+[Application Gestionnaire d'évènements](https://mongestionnairedevenements.netlify.app/) : le serveur de la démonstration est hors ligne, la connexion et les évènements n'y fonctionnent donc pas.
 
 ### Licence
 
