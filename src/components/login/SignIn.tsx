@@ -1,99 +1,87 @@
-import react, { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { URL_SERVER } from "../utils/Utils";
-import { AuthContext } from "./AuthProvider";
+import { FormEvent, useState } from "react";
+import { Navigate } from "react-router-dom";
+import useAuthForm from "./useAuthForm";
 
 export default function SignIn() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [pseudo, setPseudo] = useState("");
+  const { send, error, setError, isLoading, from, signedIn } =
+    useAuthForm("/api/auth/signup");
 
-  let navigate = useNavigate();
-  let auth = react.useContext(AuthContext);
+  if (signedIn) return <Navigate to={from} replace />;
 
-  const handleSubmit = async (e : React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-
-    const url = URL_SERVER + "/api/auth/signup";
-    let res = await fetch(url, {
-      method: "POST",
-      headers: {
-        Accept: "application/json",
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        email: email,
-        password: password,
-        pseudo: pseudo,
-      }),
-    });
-    let resJson = await res.json();
-    if (res.status === 201) {
-      auth.signin(resJson.userId, resJson.token, resJson.pseudo, () => {
-        // Send them back to the page they tried to visit when they were
-        // redirected to the login page. Use { replace: true } so we don't create
-        // another entry in the history stack for the login page.  This means that
-        // when they get to the protected page and click the back button, they
-        // won't end up back on the login page, which is also really nice for the
-        // user experience.
-        navigate("/login", { replace: true });
-      });
-    } else {
-      console.log(resJson);
+  const handleSubmit = (e: FormEvent) => {
+    // bcrypt ignores everything after 72 bytes
+    if (new TextEncoder().encode(password).length > 72) {
+      e.preventDefault();
+      setError("Mot de passe trop long (72 octets maximum).");
+      return;
     }
+    send(e, { email, password, pseudo });
   };
 
   return (
-    <div className='container border rounded mt-5 py-3'>
-      <h1 className='fw-light mb-4'>Identifiez vous svp</h1>
+    <div className="container border rounded mt-5 py-3">
+      <h1 className="fw-light mb-4">Créer un compte</h1>
       <form onSubmit={handleSubmit}>
-        <div className='mb-3'>
-          <label htmlFor='pseudo' className='form-label'>
+        {error && (
+          <div className="alert alert-danger" role="alert">
+            {error}
+          </div>
+        )}
+        <div className="mb-3">
+          <label htmlFor="signin-pseudo" className="form-label">
             Pseudonyme :
           </label>
           <input
-            type='text'
-            className='form-control'
-            id='pseudo'
+            type="text"
+            className="form-control"
+            id="signin-pseudo"
+            autoComplete="nickname"
+            required
             onChange={(e) => setPseudo(e.target.value)}
           />
-          <div id='emailHelp' className='form-text'>
-            Votre adresse mail ne sera jamais communiqué à une autre entité.
-          </div>
         </div>
-        <div className='mb-3'>
-          <label htmlFor='exampleInputEmail1' className='form-label'>
+        <div className="mb-3">
+          <label htmlFor="signin-email" className="form-label">
             Adresse mail :
           </label>
           <input
-            type='email'
-            className='form-control'
-            id='exampleInputEmail1'
-            aria-describedby='emailHelp'
+            type="email"
+            className="form-control"
+            id="signin-email"
+            aria-describedby="signin-email-help"
+            autoComplete="email"
+            required
             onChange={(e) => setEmail(e.target.value)}
           />
-          <div id='emailHelp' className='form-text'>
-            Votre adresse mail ne sera jamais partagé avec des entités tierses.
+          <div id="signin-email-help" className="form-text">
+            Votre adresse mail ne sera jamais partagée avec des entités tierces.
           </div>
         </div>
-        <div className='mb-3'>
-          <label htmlFor='exampleInputPassword1' className='form-label'>
-            Password
+        <div className="mb-3">
+          <label htmlFor="signin-password" className="form-label">
+            Mot de passe
           </label>
           <input
-            type='password'
-            className='form-control'
-            id='exampleInputPassword1'
+            type="password"
+            className="form-control"
+            id="signin-password"
+            aria-describedby="signin-password-help"
+            autoComplete="new-password"
+            required
+            minLength={8}
             onChange={(e) => setPassword(e.target.value)}
           />
+          <div id="signin-password-help" className="form-text">
+            8 caractères minimum.
+          </div>
         </div>
 
-        <button type='submit' className='btn btn-primary'>
+        <button type="submit" className="btn btn-primary" disabled={isLoading}>
           Créer mon compte
         </button>
-        {/* <h3 className='mt-3'>{message}</h3>
-        <p className='mt-3 text-break'>UserId : {userId}</p>
-        <p className='mt-3 text-break '>Token : {token}</p> */}
       </form>
     </div>
   );

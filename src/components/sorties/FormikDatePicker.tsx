@@ -1,10 +1,12 @@
 import { useField, useFormikContext } from "formik";
-
-import  ReactDatePicker  from 'react-datepicker';
+import ReactDatePicker, { ReactDatePickerProps } from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 
+type Props = Omit<ReactDatePickerProps, "onChange" | "selected"> & {
+  name: string;
+};
 
-export default function FormikDatePicker({ ...props }) {
+export default function FormikDatePicker(props: Props) {
   const { setFieldValue } = useFormikContext();
   const [field] = useField(props.name);
   return (
@@ -12,7 +14,7 @@ export default function FormikDatePicker({ ...props }) {
       {...field}
       {...props}
       selected={(field.value && new Date(field.value)) || null}
-      onChange={(val) => {
+      onChange={(val: Date | null) => {
         setFieldValue(field.name, val);
       }}
     />

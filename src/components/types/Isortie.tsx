@@ -11,4 +11,5 @@ export default interface Isortie {
   lieu: string;
   lieu2: string;
   signalee: boolean;
+  coordonnées?: [number, number];
 }

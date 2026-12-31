@@ -1,5 +1,6 @@
 import Divider from "@mui/material/Divider";
 import React from "react";
+import CategorieOptions from "./CategorieOptions";
 import Ifiltres from "../types/Ifiltres";
 
 interface Props {
@@ -21,7 +22,6 @@ export default function FiltreSorties({ filtres, setFiltres }: Props) {
           <div className="col-12">
             <select
               className="form-select col-12"
-              aria-label="Default select example"
               id="categorie"
               name="categorie"
               onChange={(e) => {
@@ -29,17 +29,7 @@ export default function FiltreSorties({ filtres, setFiltres }: Props) {
               }}
               defaultValue={"0"}
             >
-              <option value="0"></option>
-              <option value="1">🎬 Cinema</option>
-              <option value="2">🍴 Restaurant</option>
-              <option value="3">🍺 Bar</option>
-              <option value="4">🎸 Concert</option>
-              <option value="5">🎲 Jeux</option>
-              <option value="6">🎨 Exposition</option>
-              <option value="7">🏀 Sport</option>
-              <option value="8">👓 Plage</option>
-              <option value="9">🌳 Nature</option>
-              <option value="10">❔ Autre</option>
+              <CategorieOptions />
             </select>
           </div>
           <div className="col-12">

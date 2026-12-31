@@ -1,39 +1,61 @@
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
+import { onUnauthorized } from "../utils/api";
 
-interface IAuthContext{
-  user: string,
-  token: string,
-  pseudo:string,
-  signin: (newUser:string, token: string, pseudo: string, callback: ()=>any )=>any,
-  signout: (callback : ()=>any)=>any
+interface ISession {
+  user: string;
+  token: string;
+  pseudo: string;
 }
 
-interface IProps{
-  children: JSX.Element
+interface IAuthContext extends ISession {
+  signin: (user: string, token: string, pseudo: string) => void;
+  signout: () => void;
 }
 
-export const AuthContext = React.createContext<IAuthContext>({} as IAuthContext);
+const STORAGE_KEY = "session";
+const SIGNED_OUT: ISession = { user: "", token: "", pseudo: "" };
 
-export default function AuthProvider({ children }: IProps) {
-  let [user, setUser] = useState<string>("");
-  let [token, setToken] = useState<string>("");
-  let [pseudo, setPseudo] = useState<string>("");
+export const AuthContext = React.createContext<IAuthContext>(
+  {} as IAuthContext
+);
 
-  let signin = (newUser:string, token: string, pseudo: string, callback: ()=>any ) => {
-    setUser(newUser);
-    setToken(token);
-    setPseudo(pseudo);
-    return callback();
-  };
+function restoreSession(): ISession {
+  try {
+    const { user, token, pseudo } = JSON.parse(
+      sessionStorage.getItem(STORAGE_KEY) ?? "null"
+    );
+    if ([user, token, pseudo].every((v) => typeof v === "string" && v)) {
+      return { user, token, pseudo };
+    }
+  } catch {
+    // missing or corrupt data: start signed out
+  }
+  return SIGNED_OUT;
+}
 
-  let signout = (callback : ()=>any) => {
-    setUser("");
-    setToken("");
-    setPseudo("");
-    return callback();
-  };
+export default function AuthProvider({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const [session, setSession] = useState(restoreSession);
 
-  let value = { user, token, pseudo, signin, signout };
+  const signin = useCallback((user: string, token: string, pseudo: string) => {
+    const next = { user, token, pseudo };
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    setSession(next);
+  }, []);
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  const signout = useCallback(() => {
+    sessionStorage.removeItem(STORAGE_KEY);
+    setSession(SIGNED_OUT);
+  }, []);
+
+  useEffect(() => onUnauthorized(signout), [signout]);
+
+  return (
+    <AuthContext.Provider value={{ ...session, signin, signout }}>
+      {children}
+    </AuthContext.Provider>
+  );
 }

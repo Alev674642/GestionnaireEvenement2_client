@@ -4,79 +4,56 @@ import { Link, useNavigate } from "react-router-dom";
 import dateFormat from "dateformat";
 import SimpleMap from "../map/SimpleMap";
 import { AuthContext } from "../login/AuthProvider";
-import { Tooltip, OverlayTrigger } from "react-bootstrap";
-import { URL_SERVER } from "../utils/Utils";
+import { Button, Modal, Tooltip, OverlayTrigger } from "react-bootstrap";
 import Isortie from "../types/Isortie";
 import { Avatar, Divider } from "@mui/material";
+import { api, errorMessage } from "../utils/api";
+import { sortieContext } from "./SortieProvider";
 
 export default function SortieCard({ sortie }: { sortie: Isortie }) {
   const [message, setMessage] = useState("");
+  const [confirming, setConfirming] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [reported, setReported] = useState(false);
 
-  let auth = useContext(AuthContext);
-  let navigate = useNavigate();
+  const auth = useContext(AuthContext);
+  const { setSortiesContext } = useContext(sortieContext);
+  const navigate = useNavigate();
+  const isOwner = auth.user === sortie.userId;
 
-  const handleDelete = async (idSortie: string) => {
+  const handleDelete = async () => {
+    setConfirming(false);
+    setSending(true);
     try {
-      const url = URL_SERVER + "/api/sortie/" + idSortie;
-
-      let res = await fetch(url, {
+      await api(`/api/sortie/${sortie._id}`, {
         method: "DELETE",
-        headers: new Headers({
-          authorization: "Token " + auth.token,
-        }),
-        body: JSON.stringify({
-          id: idSortie,
-        }),
+        token: auth.token,
       });
-
-      setMessage("Formulaire envoyé");
-      let resJson = await res.json();
-      if (res.status === 200) {
-        setMessage("Objet supprimé, message du serveur : " + resJson.message);
-        navigate("/listeSorties");
-      } else {
-        setMessage("Erreur en provenance du serveur :" + resJson);
-      }
-    } catch (error) {
-      console.log(error);
+      setSortiesContext((list) => list.filter((s) => s._id !== sortie._id));
+      navigate("/listeSorties");
+    } catch (err) {
+      setMessage(errorMessage(err));
+    } finally {
+      setSending(false);
     }
   };
 
-  const handleSignalee = async (idSortie: string) => {
+  const handleSignalee = async () => {
+    setSending(true);
     try {
-      const url = URL_SERVER + "/api/sortie/" + idSortie;
-
-      let res = await fetch(url, {
+      await api(`/api/sortie/signaler/${sortie._id}`, {
         method: "PUT",
-        headers: new Headers({
-          authorization: "Token " + auth.token,
-          Accept: "application/json",
-          "Content-Type": "application/json",
-        }),
-        body: JSON.stringify({
-          name: sortie.name,
-          description: sortie.description,
-          imageUrl: sortie.imageUrl,
-          userId: auth.user,
-          userPseudo: sortie.userPseudo,
-          price: sortie.price,
-          date: sortie.date,
-          categorie: sortie.categorie,
-          lieu: sortie.lieu,
-          lieu2: sortie.lieu2,
-          signalee: true,
-        }),
+        token: auth.token,
       });
-
-      setMessage("Formulaire envoyé");
-      let resJson = await res.json();
-      if (res.status === 200) {
-        setMessage("Object modifié, message du serveur : " + resJson.message);
-      } else {
-        setMessage("Erreur en provenance du serveur :" + resJson);
-      }
-    } catch (error) {
-      console.log(error);
+      setReported(true);
+      setSortiesContext((list) =>
+        list.map((s) => (s._id === sortie._id ? { ...s, signalee: true } : s))
+      );
+      setMessage("Évènement signalé.");
+    } catch (err) {
+      setMessage(errorMessage(err));
+    } finally {
+      setSending(false);
     }
   };
 
@@ -98,8 +75,8 @@ export default function SortieCard({ sortie }: { sortie: Isortie }) {
 
           <div className="card-text fs-5 fw-light sortie-card-price ">
             <Avatar
-              sx={{ bgcolor: "orange", width: 56, height: 56 }}
-              className="sortie-card-price"
+              variant="rounded"
+              sx={{ bgcolor: "orange", width: "auto", height: 40, px: 1 }}
             >
               {sortie.price > 0 ? `${sortie.price} €` : "Gratuit"}
             </Avatar>
@@ -108,64 +85,63 @@ export default function SortieCard({ sortie }: { sortie: Isortie }) {
             Evènement créé par {sortie.userPseudo}
           </p>
 
-          <OverlayTrigger
-            placement="top"
-            delay={{ show: 250, hide: 400 }}
-            overlay={
-              <Tooltip id={`tooltip-right`}>
-                Cliquez pour modifier cet évènement. Cette action est possible
-                uniquement si vous êtes le créateur de la sortie.
-              </Tooltip>
-            }
-          >
-            <span className="d-inline-block">
-              <Link
-                className={`btn btn-outline-primary btn-sm mx-1 ${
-                  auth.user === sortie.userId ? "" : "disabled"
-                }`}
-                to={`/formulairesortie/${sortie._id}`}
+          {isOwner && (
+            <>
+              <OverlayTrigger
+                placement="top"
+                delay={{ show: 250, hide: 400 }}
+                overlay={
+                  <Tooltip id={`tooltip-right`}>
+                    Cliquez pour modifier cet évènement.
+                  </Tooltip>
+                }
               >
-                Modifier
-              </Link>
-            </span>
-          </OverlayTrigger>
+                <span className="d-inline-block">
+                  <Link
+                    className="btn btn-outline-primary btn-sm mx-1"
+                    to={`/formulairesortie/${sortie._id}`}
+                  >
+                    Modifier
+                  </Link>
+                </span>
+              </OverlayTrigger>
 
-          <OverlayTrigger
-            placement="top"
-            delay={{ show: 250, hide: 400 }}
-            overlay={
-              <Tooltip id={`tooltip-right`}>
-                Cliquez pour supprimer cet évènement. Cette action est possible
-                uniquement si vous êtes le créateur de la sortie.
-              </Tooltip>
-            }
-          >
-            <span className="d-inline-block">
-              <button
-                className={`btn btn-outline-primary btn-sm mx-1 ${
-                  auth.user === sortie.userId ? "" : "disabled"
-                }`}
-                onClick={() => handleDelete(sortie._id)}
+              <OverlayTrigger
+                placement="top"
+                delay={{ show: 250, hide: 400 }}
+                overlay={
+                  <Tooltip id={`tooltip-right`}>
+                    Cliquez pour supprimer cet évènement.
+                  </Tooltip>
+                }
               >
-                Supprimer
-              </button>
-            </span>
-          </OverlayTrigger>
+                <span className="d-inline-block">
+                  <button
+                    className="btn btn-outline-primary btn-sm mx-1"
+                    disabled={sending}
+                    onClick={() => setConfirming(true)}
+                  >
+                    Supprimer
+                  </button>
+                </span>
+              </OverlayTrigger>
+            </>
+          )}
 
-          {auth.user !== sortie.userId && (
+          {!isOwner && (
             <OverlayTrigger
               placement="top"
               delay={{ show: 250, hide: 400 }}
               overlay={
                 <Tooltip id={`tooltip-right`}>
-                  Cliquez pour signaler cet évènement. Il sera verrouillé
-                  jusqu'à être contrôlé par un administrateur.
+                  Cliquez pour signaler cet évènement.
                 </Tooltip>
               }
             >
               <button
                 className="btn btn-outline-primary btn-sm mx-1"
-                onClick={() => handleSignalee(sortie._id)}
+                disabled={sortie.signalee || reported || sending}
+                onClick={handleSignalee}
               >
                 Signaler ❌
               </button>
@@ -173,17 +149,35 @@ export default function SortieCard({ sortie }: { sortie: Isortie }) {
           )}
           <div className="sortie-card-container">
             <img
-              src={sortie.imageUrl ? sortie.imageUrl : ""}
+              src={sortie.imageUrl || undefined}
               alt="Evènement"
               className="sortie-card-img"
             ></img>
           </div>
           <div>
-            <SimpleMap lieu={sortie.lieu}></SimpleMap>
+            <SimpleMap lieu={`${sortie.lieu}, ${sortie.lieu2}`}></SimpleMap>
           </div>
-          <h4 className="mt-3">{message}</h4>
+          <h4 className="mt-3" role="status">
+            {message}
+          </h4>
         </div>
       </div>
+      <Modal show={confirming} onHide={() => setConfirming(false)} centered>
+        <Modal.Header closeButton closeLabel="Fermer">
+          <Modal.Title>Supprimer l'évènement</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          Supprimer définitivement « {sortie.name} » ?
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="outline-primary" onClick={() => setConfirming(false)}>
+            Annuler
+          </Button>
+          <Button variant="danger" onClick={handleDelete}>
+            Confirmer la suppression
+          </Button>
+        </Modal.Footer>
+      </Modal>
     </div>
   );
 }

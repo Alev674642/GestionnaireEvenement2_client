@@ -1,2 +1,2 @@
-export const URL_SERVER = "https://gestionnaireevenement2server.herokuapp.com";
-//export const URL_SERVER = "http://localhost:5000";
+export const URL_SERVER: string =
+  import.meta.env.VITE_API_URL || "http://localhost:5000";

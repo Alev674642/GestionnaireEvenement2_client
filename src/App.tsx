@@ -2,7 +2,7 @@ import "./App.css";
 import "./styles/map.css";
 import NavBar from "./components/NavBar";
 
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import ListeEvenements from "./components/sorties/ListeEvenements";
 import SortieProvider from "./components/sorties/SortieProvider";
 import UniqueSortie from "./components/sorties/UniqueSortie";
@@ -72,6 +72,7 @@ function App() {
                   </RequireAuth>
                 }
               ></Route>
+              <Route path="*" element={<Navigate to="/" replace />}></Route>
             </Routes>
           </SortieProvider>
         </AuthProvider>

@@ -1,37 +1,25 @@
-import { useContext, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { AuthContext } from "../login/AuthProvider";
-import { URL_SERVER } from "../utils/Utils";
+import CircularProgress from "../utils/CircularProgress";
 import SortieCard from "./SortieCard";
+import { useSortie } from "./useSorties";
 
 export default function UniqueSortie() {
-  const [message, setMessage] = useState(null);
-  let { idsortie } = useParams();
-
-  let auth = useContext(AuthContext);
-
-  useEffect(() => {
-    fetch(URL_SERVER + `/api/sortie/${idsortie}`, {
-      method: "GET",
-      headers: new Headers({
-        authorization: "Token " + auth.token,
-      }),
-    })
-      .then((response) => response.json())
-      .then((data) => {
-        setMessage(data);
-      })
-      .catch((error) => console.log(error));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const { idsortie } = useParams();
+  const { sortie, error } = useSortie(idsortie);
 
   return (
     <div className="bg-light pt-5 ">
       <div className="container ">
-        {message && (
-          <div className="row">
-            <SortieCard sortie={message}></SortieCard>
+        {error ? (
+          <div className="alert alert-danger" role="alert">
+            {error}
           </div>
+        ) : sortie ? (
+          <div className="row">
+            <SortieCard key={sortie._id} sortie={sortie}></SortieCard>
+          </div>
+        ) : (
+          <CircularProgress className="my-5" />
         )}
       </div>
     </div>
